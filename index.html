@@ -171,7 +171,11 @@ sandbox sha: 42753f3391b109fa3788c525c22880445ab48325
 ) {
   visibility: hidden;
   pointer-events: none;
-}</style></head>
+}</style>  <style id="jf-a11y-style">
+    [data-block-id="cmpyw39lk00003b825y4ii0zs"] .mty-actions-row .mty-button-label { color: #000 !important; }
+    .mty-submit-feedback-container:focus { outline: none; }
+  </style>
+</head>
   <body>
     <div id="jf-real-splash">
       <div class="jf-splash-terrain" aria-hidden="true">
@@ -188,16 +192,25 @@ sandbox sha: 42753f3391b109fa3788c525c22880445ab48325
         </button>
       </div>
     </div>
+    <div id="app"></div>
     <script id="jf-real-splash-script">
     (function() {
       var splash = document.getElementById('jf-real-splash');
       var btn = document.getElementById('jf-splash-arrow-btn');
       if (!splash || !btn) return;
 
+      document.getElementById('app').inert = true;
+
       btn.addEventListener('click', function() {
-        // Same call S0's button already makes — testing whether Rise's
-        // listener picks it up from the top-level window directly.
+        document.getElementById('app').inert = false;
         window.postMessage({ type: 'scrollToNext' }, '*');
+
+        var firstBlock = document.querySelector('[data-block-id="cmprmvdt800003b82r0pptazx"]');
+        if (firstBlock) {
+          firstBlock.setAttribute('tabindex', '-1');
+          firstBlock.style.outline = 'none';
+          firstBlock.focus({ preventScroll: true });
+        }
 
         splash.style.transition = 'opacity 0.3s ease';
         splash.style.opacity = '0';
@@ -207,8 +220,38 @@ sandbox sha: 42753f3391b109fa3788c525c22880445ab48325
       });
     })();
   </script>
-    <div id="app"></div>
 
+  <script id="jf-a11y-script">
+    (function() {
+      var app = document.getElementById('app');
+
+      function nameRestartButton() {
+        var btn = app.querySelector('.blocks-lesson-restart-button:not([aria-label])');
+        if (btn) btn.setAttribute('aria-label', 'Back to the start');
+      }
+
+      function focusSavedMessage() {
+        var msg = app.querySelector('.mty-submit-feedback-container:not([data-jf-focused])');
+        if (!msg || !msg.innerText.trim()) return;
+        msg.setAttribute('data-jf-focused', '');
+        msg.setAttribute('tabindex', '-1');
+        msg.focus();
+      }
+
+      new MutationObserver(function() {
+        nameRestartButton();
+        focusSavedMessage();
+      }).observe(app, { childList: true, subtree: true });
+
+      app.addEventListener('focusin', function(e) {
+        if (!e.target.matches('input[type="radio"], input[type="checkbox"]')) return;
+        requestAnimationFrame(function() {
+          var r = e.target.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > window.innerHeight) e.target.scrollIntoView({ block: 'center' });
+        });
+      });
+    })();
+  </script>
       <script src="lib/rise/7df410e3.js"></script>
 
   <script src="./mighty/mighty-features.js"></script><script src="./mighty/runtime/main.js"></script><script src="./mighty/runtime/runtime.js"></script><link rel="stylesheet" href="./mighty/runtime/mighty-packaged-course-runtime.css"><link rel="stylesheet" href="./mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="./mighty/mighty-global-styles.css"></body>
